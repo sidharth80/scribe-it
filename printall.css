@@ -1,0 +1,9 @@
+/* Combined bundle: each queued article is its own sheet on screen,
+   and starts on a fresh page in print. */
+.bundle-article { margin-bottom: 36px; }
+.bundle-article:last-child { margin-bottom: 0; }
+
+@media print {
+  .bundle-article { break-before: page; margin-bottom: 0; }
+  .bundle-article:first-child { break-before: auto; }
+}

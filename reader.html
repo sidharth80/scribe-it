@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Scribe It — Reader</title>
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <div class="toolbar" id="toolbar">
+    <div class="toolbar-left">
+      <img src="icons/icon32.png" alt="" class="toolbar-icon">
+      <span class="toolbar-brand">Scribe It</span>
+    </div>
+    <div class="toolbar-actions">
+      <div class="font-controls" title="Text size">
+        <button id="font-down" class="tbtn" aria-label="Smaller text">A−</button>
+        <button id="font-up" class="tbtn" aria-label="Larger text">A+</button>
+      </div>
+      <button id="btn-queue" class="tbtn wide">Add to queue</button>
+      <button id="btn-queue-open" class="tbtn wide">Queue</button>
+      <button id="btn-pdf" class="tbtn wide primary">Save as PDF for Kindle</button>
+    </div>
+  </div>
+
+  <main class="page">
+    <div id="error-box" class="error-box" hidden>
+      <h2>Nothing to read here</h2>
+      <p id="error-text"></p>
+    </div>
+
+    <article id="article" hidden>
+      <header class="article-head">
+        <h1 id="a-title"></h1>
+        <p class="meta">
+          <span id="a-source"></span>
+          <span id="a-byline"></span>
+          <span id="a-date"></span>
+        </p>
+        <p class="meta stats"><span id="a-stats"></span></p>
+        <p class="source-link">Original: <a id="a-url" href="#" target="_blank" rel="noopener"></a></p>
+        <hr class="rule">
+      </header>
+      <div id="a-body" class="article-body"></div>
+      <footer class="article-foot">
+        <hr class="rule">
+        <p>Prepared with Scribe It — happy reading on your Kindle.</p>
+      </footer>
+    </article>
+  </main>
+
+  <script src="storage.js"></script>
+  <script src="reader.js"></script>
+</body>
+</html>

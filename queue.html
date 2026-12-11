@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Scribe It — Kindle Queue</title>
+  <link rel="stylesheet" href="queue.css">
+</head>
+<body>
+  <header class="q-header">
+    <div class="q-brand">
+      <img src="icons/icon48.png" alt="" class="q-icon">
+      <div>
+        <h1>Kindle Queue</h1>
+        <p class="q-sub"><span id="q-count">0</span> article(s) saved with Scribe It</p>
+      </div>
+    </div>
+    <div class="q-actions">
+      <button id="btn-print-all" class="btn primary">Print all as one PDF</button>
+      <button id="btn-clear" class="btn danger">Clear all</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="empty" class="empty" hidden>
+      <h2>Your queue is empty</h2>
+      <p>Find an article you want to read, click the Scribe It toolbar icon, and choose
+         <strong>Add to Kindle queue</strong>. When you are ready, come back here and print
+         everything as one Kindle-friendly PDF.</p>
+    </div>
+    <ul id="q-list" class="q-list"></ul>
+  </main>
+
+  <script src="storage.js"></script>
+  <script src="queue.js"></script>
+</body>
+</html>

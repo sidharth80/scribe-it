@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Scribe It</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="brand">
+    <img src="icons/icon48.png" alt="" class="brand-icon">
+    <div>
+      <h1>Scribe It</h1>
+      <p class="tagline">Send to Kindle, beautifully</p>
+    </div>
+  </header>
+
+  <section class="current-page">
+    <p class="label">Current page</p>
+    <p id="page-title" class="page-title">Loading…</p>
+  </section>
+
+  <div class="actions">
+    <button id="btn-preview" class="btn primary">Clean &amp; preview this article</button>
+    <button id="btn-queue-add" class="btn">Add to Kindle queue</button>
+    <button id="btn-queue-open" class="btn ghost">Open queue (<span id="queue-count">0</span>)</button>
+  </div>
+
+  <p id="status" class="status" role="status"></p>
+
+  <script src="storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

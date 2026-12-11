@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Scribe It — Print queue</title>
+  <link rel="stylesheet" href="reader.css">
+  <link rel="stylesheet" href="printall.css">
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <img src="icons/icon32.png" alt="" class="toolbar-icon">
+      <span class="toolbar-brand">Scribe It — your reading bundle</span>
+    </div>
+    <div class="toolbar-actions">
+      <button id="btn-back" class="tbtn wide">Back to queue</button>
+      <button id="btn-print" class="tbtn wide primary">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <main class="page">
+    <div id="bundle"></div>
+    <div id="empty" class="error-box" hidden>
+      <h2>Your queue is empty</h2>
+      <p>Add some articles first, then come back to print them as one PDF.</p>
+    </div>
+  </main>
+
+  <script src="storage.js"></script>
+  <script src="printall.js"></script>
+</body>
+</html>
