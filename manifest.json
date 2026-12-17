@@ -1,1 +1,35 @@
-{"action":{"default_icon":{"128":"icons/icon128.png","16":"icons/icon16.png","32":"icons/icon32.png","48":"icons/icon48.png"},"default_popup":"popup.html","default_title":"Scribe It"},"author":"Sidharth Das","description":"One click turns a cluttered web article into a clean, beautifully typeset reading page. Queue articles and export them as a Kindle-friendly PDF.","icons":{"128":"icons/icon128.png","16":"icons/icon16.png","32":"icons/icon32.png","48":"icons/icon48.png"},"manifest_version":3,"name":"Scribe It — Send to Kindle, beautifully","permissions":["activeTab","scripting","storage","tabs","unlimitedStorage"],"short_name":"Scribe It","version":"1.0.0"}
+{
+  "manifest_version": 3,
+  "name": "Scribe It — Send to Kindle, beautifully",
+  "short_name": "Scribe It",
+  "version": "2.0.0",
+  "author": "Sidharth Das",
+  "description": "One click turns a cluttered web article into a clean, beautifully typeset reading page — now with a streaming, schema-validated AI brief from Gemini. Queue articles and export them as a Kindle-friendly PDF.",
+  "icons": {
+    "128": "icons/icon128.png",
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png"
+  },
+  "action": {
+    "default_icon": {
+      "128": "icons/icon128.png",
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    },
+    "default_popup": "popup.html",
+    "default_title": "Scribe It"
+  },
+  "options_page": "options.html",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*"
+  ]
+}

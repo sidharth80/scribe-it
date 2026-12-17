@@ -1,0 +1,4 @@
+.env
+*.key
+baseline/results.mock.md
+baseline/results.mock.json

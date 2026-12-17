@@ -40,6 +40,31 @@
         <p class="source-link">Original: <a id="a-url" href="#" target="_blank" rel="noopener"></a></p>
         <hr class="rule">
       </header>
+
+      <!-- v2: AI brief panel. Streams raw JSON from Gemini, then renders
+           the schema-validated brief as a card with run metrics. -->
+      <section id="ai-panel" class="ai-panel">
+        <div class="ai-panel-head">
+          <span class="ai-panel-title">AI brief</span>
+          <div class="ai-panel-controls">
+            <select id="ai-model" aria-label="Model"></select>
+            <button id="btn-ai-brief" class="ai-btn">Generate AI brief</button>
+          </div>
+        </div>
+        <p id="ai-status" class="ai-status" role="status"></p>
+        <details id="ai-raw-wrap" class="ai-raw-wrap" hidden>
+          <summary>Raw model output (streaming)</summary>
+          <pre id="ai-raw" class="ai-raw"></pre>
+        </details>
+        <div id="ai-card" class="ai-card" hidden>
+          <p class="ai-tldr" id="ai-tldr"></p>
+          <ul class="ai-points" id="ai-points"></ul>
+          <p class="ai-topics" id="ai-topics"></p>
+          <p class="ai-facts" id="ai-facts"></p>
+        </div>
+        <p id="ai-metrics" class="ai-metrics" hidden></p>
+      </section>
+
       <div id="a-body" class="article-body"></div>
       <footer class="article-foot">
         <hr class="rule">
@@ -49,6 +74,7 @@
   </main>
 
   <script src="storage.js"></script>
+  <script src="ai.js"></script>
   <script src="reader.js"></script>
 </body>
 </html>

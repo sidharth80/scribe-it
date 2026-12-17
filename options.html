@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Scribe It — AI settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="card">
+    <header class="brand">
+      <img src="icons/icon48.png" alt="" class="brand-icon">
+      <div>
+        <h1>Scribe It — AI settings</h1>
+        <p class="tagline">Gemini-powered article briefs</p>
+      </div>
+    </header>
+
+    <label class="field">
+      <span class="label">Gemini API key</span>
+      <input id="api-key" type="password" autocomplete="off" spellcheck="false"
+             placeholder="Paste your key from Google AI Studio">
+    </label>
+    <p class="hint">
+      Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.
+      Your key is stored only in this browser (<code>chrome.storage.local</code>) and is sent
+      directly from your machine to Google's Gemini API. It is never synced, logged, or
+      shared with anyone else.
+    </p>
+
+    <label class="field">
+      <span class="label">Default model</span>
+      <select id="model"></select>
+    </label>
+    <p class="hint" id="model-hint"></p>
+
+    <div class="actions">
+      <button id="btn-save" class="btn primary">Save</button>
+      <button id="btn-test" class="btn">Test connection</button>
+      <button id="btn-clear" class="btn ghost">Remove key</button>
+    </div>
+
+    <p id="status" class="status" role="status"></p>
+  </main>
+
+  <script src="ai.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

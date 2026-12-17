@@ -95,4 +95,172 @@ btnQueue.addEventListener('click', async () => {
   refreshQueueButton();
 });
 
+/* ------------------------------------------------------------------ *
+ * v2: AI brief panel.
+ * Streams the model's raw JSON into the collapsible <pre> as it arrives,
+ * then renders the schema-validated brief as a card plus a metrics line.
+ * All model/validation logic lives in ai.js (window.ScribeAI); this code
+ * is only UI state. The API key is read from chrome.storage.local (set on
+ * the options page) and never displayed or logged.
+ * ------------------------------------------------------------------ */
+const AI_SETTINGS_KEY = 'scribeItAiSettings';
+const aiModelSelect = document.getElementById('ai-model');
+const btnAiBrief = document.getElementById('btn-ai-brief');
+const aiStatus = document.getElementById('ai-status');
+const aiRawWrap = document.getElementById('ai-raw-wrap');
+const aiRaw = document.getElementById('ai-raw');
+const aiCard = document.getElementById('ai-card');
+const aiMetrics = document.getElementById('ai-metrics');
+
+async function getAiSettings() {
+  const data = await chrome.storage.local.get(AI_SETTINGS_KEY);
+  return data[AI_SETTINGS_KEY] || {};
+}
+
+function setAiStatus(html, kind) {
+  aiStatus.innerHTML = html || '';
+  aiStatus.className = 'ai-status' + (kind ? ' ' + kind : '');
+}
+
+function openAiSettings() {
+  if (chrome.runtime.openOptionsPage) chrome.runtime.openOptionsPage();
+  else chrome.tabs.create({ url: chrome.runtime.getURL('options.html') });
+}
+
+async function initAiPanel() {
+  ScribeAI.AI_CONFIG.models.forEach((m) => {
+    const opt = document.createElement('option');
+    opt.value = m.id;
+    opt.textContent = m.label;
+    aiModelSelect.appendChild(opt);
+  });
+  const settings = await getAiSettings();
+  // Saved choice wins; otherwise AI_CONFIG.defaultModelId (Flash-Lite —
+  // see ai.js for the baseline reasoning), not merely the first option.
+  aiModelSelect.value =
+    (settings.defaultModel && ScribeAI.modelConfig(settings.defaultModel))
+      ? settings.defaultModel
+      : ScribeAI.AI_CONFIG.defaultModelId;
+  if (!settings.apiKey) {
+    setAiStatus('Add your free Gemini API key in <a href="#" id="ai-settings-link">AI settings</a> to generate a brief.');
+    document.getElementById('ai-settings-link').addEventListener('click', (e) => {
+      e.preventDefault();
+      openAiSettings();
+    });
+  }
+}
+
+function renderBriefCard(brief) {
+  document.getElementById('ai-tldr').textContent = brief.tldr;
+
+  const points = document.getElementById('ai-points');
+  points.innerHTML = '';
+  brief.keyPoints.forEach((point) => {
+    const li = document.createElement('li');
+    li.textContent = point;
+    points.appendChild(li);
+  });
+
+  const topics = document.getElementById('ai-topics');
+  topics.innerHTML = '';
+  brief.topics.forEach((topic) => {
+    const chip = document.createElement('span');
+    chip.className = 'ai-chip';
+    chip.textContent = topic;
+    topics.appendChild(chip);
+  });
+
+  document.getElementById('ai-facts').textContent =
+    'Difficulty: ' + brief.difficulty +
+    ' · Reading time: ~' + brief.readingMinutes + ' min' +
+    ' · Sentiment: ' + brief.sentiment;
+
+  aiCard.hidden = false;
+}
+
+function renderMetrics(result) {
+  const cfg = ScribeAI.modelConfig(result.model);
+  const badge = result.validFirstTry
+    ? '✓ valid JSON first try'
+    : '↻ recovered after 1 retry';
+  aiMetrics.textContent =
+    (cfg ? cfg.label : result.model) +
+    ' · first token ' + (result.ttftMs === null ? '—' : (result.ttftMs / 1000).toFixed(2) + 's') +
+    ' · total ' + (result.latencyMs / 1000).toFixed(2) + 's' +
+    ' · tokens ' + result.usage.promptTokens.toLocaleString('en-IN') + ' in / ' +
+      result.usage.outputTokens.toLocaleString('en-IN') + ' out' +
+    ' · est. cost $' + result.costUsd.toFixed(4) +
+    ' · ' + badge +
+    (result.transportRetries
+      ? ' · ' + result.transportRetries + ' transport ' +
+        (result.transportRetries === 1 ? 'retry' : 'retries') + ' (429/503 backoff)'
+      : '') +
+    (result.fenceStripped ? ' · markdown fence stripped' : '');
+  aiMetrics.hidden = false;
+}
+
+btnAiBrief.addEventListener('click', async () => {
+  if (!currentArticle) return;
+  const settings = await getAiSettings();
+  if (!settings.apiKey) {
+    setAiStatus('No API key yet. Add your free Gemini API key in <a href="#" id="ai-settings-link">AI settings</a> first.', 'error');
+    document.getElementById('ai-settings-link').addEventListener('click', (e) => {
+      e.preventDefault();
+      openAiSettings();
+    });
+    return;
+  }
+
+  btnAiBrief.disabled = true;
+  btnAiBrief.textContent = 'Generating…';
+  aiCard.hidden = true;
+  aiMetrics.hidden = true;
+  aiRaw.textContent = '';
+  aiRawWrap.hidden = false;
+  aiRawWrap.open = true;
+  setAiStatus('Streaming from ' + aiModelSelect.value + '…');
+
+  try {
+    const result = await ScribeAI.generateBrief({
+      apiKey: settings.apiKey,
+      model: aiModelSelect.value,
+      // The extractor stores contentHTML, not plain text; the rendered
+      // body's textContent is the same article without markup.
+      article: { title: currentArticle.title, text: bodyEl.textContent },
+      onToken: (delta, accumulated, attempt) => {
+        aiRaw.textContent = (attempt === 2 ? aiRaw.dataset.firstAttempt + '\n\n— retry —\n' : '') + accumulated;
+        aiRaw.scrollTop = aiRaw.scrollHeight;
+      },
+      onRetry: (errors) => {
+        aiRaw.dataset.firstAttempt = aiRaw.textContent;
+        setAiStatus('First reply failed schema validation (' + errors.length +
+          ' error' + (errors.length === 1 ? '' : 's') + ') — retrying once with the errors fed back…');
+      }
+    });
+
+    if (result.ok) {
+      renderBriefCard(result.brief);
+      renderMetrics(result);
+      setAiStatus(result.validFirstTry
+        ? 'Brief ready — the model returned schema-valid JSON first try.'
+        : 'Brief ready — recovered after one validation-feedback retry.', 'success');
+      aiRawWrap.open = false;
+    } else {
+      // Clean failure: the retry also failed validation. Show why.
+      setAiStatus('The model could not produce a schema-valid brief after one retry. ' +
+        'Remaining errors: ' + result.errors.join('; ') +
+        ' Try again, or switch models.', 'error');
+      renderMetrics(result);
+    }
+  } catch (err) {
+    // Network/HTTP failure (bad key, offline, quota…) — ai.js throws
+    // only for these, with a readable message.
+    setAiStatus(err.message, 'error');
+  } finally {
+    btnAiBrief.disabled = false;
+    btnAiBrief.textContent = 'Generate AI brief';
+  }
+});
+
 init();
+initAiPanel();

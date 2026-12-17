@@ -93,4 +93,10 @@ btnOpen.addEventListener('click', async () => {
   window.close();
 });
 
+document.getElementById('link-ai-settings').addEventListener('click', (e) => {
+  e.preventDefault();
+  if (chrome.runtime.openOptionsPage) chrome.runtime.openOptionsPage();
+  else chrome.tabs.create({ url: chrome.runtime.getURL('options.html') });
+});
+
 init();
