@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Scribe It Agent</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header><h1>✒️ Scribe It <span>v3 agent</span></h1><a href="#" id="open-options">AI settings</a></header>
+  <label for="goal">Goal</label>
+  <textarea id="goal" rows="3" placeholder="e.g. Summarise this page in 5 bullets, save it as a note, and tell me how long it takes to read at 200 wpm"></textarea>
+  <div class="examples">
+    <button data-goal="Summarise the current page in 5 bullets and save it as a note with tags.">Summarise + save page</button>
+    <button data-goal="Search my saved notes for anything relevant, then answer: what have I saved so far?">Search my notes</button>
+    <button data-goal="Extract the current page, count roughly how many words it has from the character count, and calculate reading time at 200 words per minute.">Reading time</button>
+  </div>
+  <button id="run">Run agent</button>
+  <p id="status"></p>
+  <ol id="steps"></ol>
+  <section id="answer" hidden><h2>Answer</h2><p id="answer-text"></p></section>
+  <script src="agent.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
